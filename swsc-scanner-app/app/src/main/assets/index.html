@@ -1,89 +1,169 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>CARD CHECK</title><meta name="theme-color" content="#0a0a0b">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Card Check</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;background:#0a0a0b;color:#ececec;font:16px/1.45 system-ui,Roboto,sans-serif}
-h1,h2,.cd{font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif}
-.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#111;border-bottom:3px solid #8e0e14}
-.bar img{width:40px}.bar b{flex:1;white-space:nowrap;overflow:hidden;font:700 20px "Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:2px}
-.bar button,.btn{min-height:44px;padding:0 12px;border-radius:6px;border:1px solid #3a3a3e;background:#1d1d20;color:#eee;font:600 15px system-ui}
-main{max-width:620px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
-#lock{text-align:center;padding:40px 10px}#lock img{width:120px}#lock h2{font-size:28px;letter-spacing:2px;margin:12px 0}
-#pin{font-size:28px;letter-spacing:10px;text-align:center;width:220px;min-height:56px;background:#1d1d20;border:1px solid #3a3a3e;color:#fff;border-radius:8px}
-#idle{text-align:center;padding:30px 10px;color:#a9aeb3}#idle img{width:110px;opacity:.85}#idle h2{color:#fff;letter-spacing:2px;font-size:30px;margin:12px 0 6px}
-.v{border-radius:10px;padding:16px;text-align:center;font:700 40px "Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:3px;color:#fff}.v small{display:block;font:600 16px system-ui;letter-spacing:1px}
-.ok{background:#1d6b3a}.bad{background:#9b1218}
-.card{display:grid;grid-template-columns:120px 1fr;gap:14px;background:#151517;border:1px solid #2c2c30;border-radius:10px;padding:14px}
-.card img{width:120px;height:154px;object-fit:cover;border-radius:6px;background:#222}
-.cs{font:700 34px "Roboto Condensed","Arial Narrow",sans-serif;color:#fff;line-height:1}.rn{color:#a9aeb3;margin:4px 0 8px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:15px}dt{color:#8a8f95}dd{margin:0;font-weight:600}
-.acts{display:flex;gap:8px}.acts button{flex:1;min-height:52px;border-radius:8px;border:0;font:700 18px "Roboto Condensed",sans-serif;letter-spacing:1px}
-.red{background:#8e0e14;color:#fff}.grey{background:#2a2a2e;color:#eee}
-.manual{display:flex;gap:8px}.manual input{flex:1;min-height:44px;padding:8px 10px;background:#1d1d20;border:1px solid #3a3a3e;color:#eee;border-radius:6px;font-size:16px}
-.log h3{margin:6px 0;font-size:18px}.log>div>div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222;font-size:14px;color:#a9aeb3}
-#sIn{position:absolute;left:-9999px;opacity:0;width:10px}
-.note{font-size:13px;color:#8a8f95;text-align:center}
+:root{--bg:#0b0c0e;--p:#14161a;--p2:#1c1f24;--ln:#2a2e35;--t:#eef0f2;--s:#9aa1a9;--r:#c8262c;--ok:#1f8a4c;--bad:#b3161d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font:16px/1.4 Roboto,system-ui,sans-serif;user-select:none}
+.cd{font-family:"Roboto Condensed","Arial Narrow",Roboto,sans-serif}
 [hidden]{display:none!important}
+#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(#141619,#0f1013);border-bottom:1px solid var(--ln)}
+#top img{width:34px;height:34px}
+#top .ttl{flex:1;min-width:0}#top .ttl b{display:block;font:700 19px "Roboto Condensed",sans-serif;letter-spacing:3px}#top .ttl span{font-size:11px;color:var(--s);letter-spacing:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:#16241b;color:#5fd38d;font:600 12px Roboto;letter-spacing:1px}
+.chip i{width:8px;height:8px;border-radius:50%;background:#3fcf78;box-shadow:0 0 8px #3fcf78}
+.chip.off{background:#2a1416;color:#e37b7b}.chip.off i{background:#e35b5b;box-shadow:none}
+.ib{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--p2);color:var(--t);font:600 14px Roboto;padding:0 10px}
+main{max-width:640px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+/* lock + load */
+.gate{text-align:center;padding:48px 16px 20px}
+.gate img{width:120px;height:120px;filter:drop-shadow(0 6px 24px #c8262c40)}
+.gate h2{font:700 26px "Roboto Condensed",sans-serif;letter-spacing:4px;margin:18px 0 8px}
+.gate p{color:var(--s);margin:0 auto 22px;max-width:360px}
+.dots{display:flex;justify-content:center;gap:14px;margin:18px 0}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #4a4f57}.dots i.f{background:var(--t);border-color:var(--t)}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center}
+.pad button{height:64px;border-radius:14px;border:1px solid var(--ln);background:var(--p2);color:var(--t);font:500 26px Roboto}
+.pad button:active{background:#2a2e35}
+.big{min-height:52px;padding:0 26px;border-radius:12px;border:0;background:var(--r);color:#fff;font:700 17px "Roboto Condensed",sans-serif;letter-spacing:2px}
+.err{color:#e86a6a;min-height:22px;margin-top:12px}
+/* idle */
+#idle{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 10px 10px}
+.ring{position:relative;width:200px;height:200px;display:grid;place-items:center}
+.ring::before,.ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #c8262c55;animation:pulse 2.4s ease-out infinite}
+.ring::after{animation-delay:1.2s}
+@keyframes pulse{from{transform:scale(.7);opacity:1}to{transform:scale(1.15);opacity:0}}
+.ring img{width:130px;height:130px;position:relative}
+#idle h2{font:700 30px "Roboto Condensed",sans-serif;letter-spacing:5px;margin:18px 0 4px}
+#idle p{color:var(--s);margin:0}
+/* result */
+.verdict{display:flex;align-items:center;gap:14px;border-radius:16px;padding:18px 18px;color:#fff;animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+.verdict .ic{flex:none;width:64px;height:64px;border-radius:50%;background:#ffffff26;display:grid;place-items:center}
+.verdict .ic svg{width:38px;height:38px}
+.verdict b{display:block;font:700 38px/1 "Roboto Condensed",sans-serif;letter-spacing:3px}
+.verdict small{font-size:15px;opacity:.9}
+.v-ok{background:linear-gradient(135deg,#1f8a4c,#166b3a)}.v-bad{background:linear-gradient(135deg,#c41c24,#8e1016)}
+.holder{background:var(--p);border:1px solid var(--ln);border-radius:16px;overflow:hidden}
+.hh{display:flex;gap:14px;padding:14px}
+.hh img{width:108px;height:138px;object-fit:cover;border-radius:10px;background:#22252b;flex:none}
+.hh .nm{min-width:0}
+.cs{font:700 32px/1 "Roboto Condensed",sans-serif;letter-spacing:1px;word-break:break-word}
+.rn{color:var(--s);margin:6px 0 10px;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{padding:4px 9px;border-radius:7px;background:var(--p2);border:1px solid var(--ln);font:600 13px Roboto}
+.tag.lv{background:#2a1416;border-color:#5a1d22;color:#ff9b9b}
+.rows{border-top:1px solid var(--ln)}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #1f2227;font-size:15px}
+.rows div:last-child{border-bottom:0}.rows span{color:var(--s)}.rows b{text-align:right;font-weight:600}
+.acts{display:flex;gap:10px}
+.acts button{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:var(--t);font:700 16px "Roboto Condensed",sans-serif;letter-spacing:1px}
+.acts .danger{background:#3a1215;border-color:#6b1a1f;color:#ffb3b3}
+.scanned{color:var(--s);word-break:break-all;text-align:center}
+/* history */
+.sec{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.sec h3{margin:0;font:700 14px Roboto;letter-spacing:2px;color:var(--s)}
+#log{background:var(--p);border:1px solid var(--ln);border-radius:14px;overflow:hidden}
+#log div{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid #1f2227;font-size:15px}
+#log div:last-child{border-bottom:0}
+#log i{width:9px;height:9px;border-radius:50%;flex:none}#log .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#log .tm{color:var(--s);font-size:13px}
+#manual{display:flex;gap:8px}
+#manual input{flex:1;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:var(--t);font-size:16px;user-select:text}
+.foot{font-size:12px;color:#6d747c;text-align:center;padding-bottom:16px}
 </style></head><body>
-<div class="bar"><img class="lg" alt=""><b>CARD CHECK</b><button id="newReg">Register</button><button id="lockBtn" hidden>Lock</button></div>
-<input id="sIn" inputmode="none" autocomplete="off" aria-label="Scanner input">
+<div id="top"><img src="logo.png" alt=""><div class="ttl"><b>CARD CHECK</b><span>SWSC · J1 PERSONNEL</span></div><span class="chip off" id="chip"><i></i><span id="chipT">LOCKED</span></span><button class="ib" id="menuB" hidden aria-label="Lock">&#128274;</button></div>
 <main>
- <div id="load" hidden style="text-align:center;padding:40px 10px"><img class="lg" alt="" style="width:120px"><h2 style="letter-spacing:2px">LOAD REGISTER</h2><p style="color:#a9aeb3">Choose the <b>SWSC_Card_Check.html</b> file downloaded from the card generator. It stays encrypted on this phone.</p><label class="btn" style="display:inline-flex;align-items:center;min-width:220px;justify-content:center">Choose file<input type="file" id="regf" hidden></label><p id="lerr" style="color:#e35b5b;min-height:24px"></p></div>
- <div id="lock"><img class="lg" alt=""><h2>ENTER PIN</h2><form id="pf"><input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN"><br><br><button class="btn" style="min-width:220px">Unlock</button></form><p id="perr" style="color:#e35b5b;min-height:24px"></p></div>
- <div id="app" hidden>
-  <div id="idle"><img class="lg" alt=""><h2>READY TO SCAN</h2><p>Press the scan trigger and aim at the barcode or QR code.</p></div>
-  <div id="res" hidden></div>
-  <div class="manual"><input id="man" placeholder="Type a scan code or card number" aria-label="Manual code"><button class="btn" id="go">Check</button></div>
-  <div class="log"><h3>Recent checks</h3><div id="log"><div><span>No checks yet.</span></div></div></div>
-  <p class="note" id="snap"></p>
- </div>
+ <section id="load" class="gate" hidden>
+  <img src="logo.png" alt=""><h2>LOAD REGISTER</h2>
+  <p>Choose the <b>SWSC_Card_Check.html</b> file downloaded from the card generator. It stays encrypted on this phone.</p>
+  <label class="big" style="display:inline-flex;align-items:center">CHOOSE FILE<input type="file" id="regf" hidden></label>
+  <div class="err" id="lerr"></div>
+ </section>
+ <section id="lock" class="gate" hidden>
+  <img src="logo.png" alt=""><h2>ENTER PIN</h2>
+  <div class="dots" id="dots"></div>
+  <div class="pad" id="pad"></div>
+  <div class="err" id="perr"></div>
+  <p style="margin-top:18px"><button class="ib" id="newReg">Load a new register</button></p>
+ </section>
+ <section id="app" hidden>
+  <div id="idle"><div class="ring"><img src="logo.png" alt=""></div><h2>READY</h2><p>Pull the scan trigger</p></div>
+  <div id="res" hidden style="display:flex;flex-direction:column;gap:12px"></div>
+  <div class="sec" style="margin-top:16px"><h3>RECENT CHECKS</h3><button class="ib" id="kbB" aria-label="Type a code">&#9000;</button></div>
+  <div id="manual" hidden><input id="man" placeholder="Scan code or card number" autocomplete="off"><button class="ib" id="go">Check</button></div>
+  <div id="log"><div><span class="n" style="color:var(--s)">No checks yet</span></div></div>
+  <p class="foot" id="snap"></p>
+ </section>
 </main>
 <script>
-let PACK=null;try{PACK=JSON.parse(localStorage.getItem('swsc-pack')||'null')}catch(e){}
-const LOGO='logo.png';document.querySelectorAll('img.lg').forEach(i=>i.src=LOGO);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let rows=[],cur=null,logs=[],t=0,unlocked=false;
-const loc=JSON.parse((()=>{try{return localStorage.getItem('swsc-scan-local')}catch(e){}})()||'{}');loc.status=loc.status||{};
-const keep=()=>{try{localStorage.setItem('swsc-scan-local',JSON.stringify(loc))}catch(e){}};
-async function unlock(pin){const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+let PACK=null;try{PACK=JSON.parse(store.get('swsc-pack')||'null')}catch(e){}
+let rows=[],cur=null,logs=[],unlocked=false,pin='',idleT=0;
+const loc=(()=>{try{return JSON.parse(store.get('swsc-scan-local')||'{}')}catch(e){return {}}})();loc.status=loc.status||{};
+const keep=()=>store.set('swsc-scan-local',JSON.stringify(loc));
+function view(v){['load','lock','app'].forEach(k=>$('#'+k).hidden=k!==v);$('#menuB').hidden=v!=='app';
+  $('#chip').className='chip'+(v==='app'?'':' off');$('#chipT').textContent=v==='app'?'READY':'LOCKED'}
+/* PIN pad */
+function dots(){$('#dots').innerHTML=Array.from({length:Math.max(4,pin.length)},(_,i)=>`<i class="${i<pin.length?'f':''}"></i>`).join('')}
+$('#pad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');
+$('#pad').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;$('#perr').textContent='';
+  if(k==='⌫')pin=pin.slice(0,-1);else if(k==='OK')tryUnlock();else if(pin.length<12)pin+=k;dots()};
+async function unlock(p){const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(PACK.s),iterations:PACK.i,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
-  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(PACK.v)},k,b64(PACK.d));return JSON.parse(new TextDecoder().decode(pt))}
-$('#pf').onsubmit=async e=>{e.preventDefault();$('#perr').textContent='';try{const d=await unlock($('#pin').value);rows=d.cards;$('#pin').value='';unlocked=true;
-  $('#lock').hidden=true;$('#app').hidden=false;$('#lockBtn').hidden=false;$('#snap').textContent=`Register snapshot ${new Date(d.at).toLocaleString()} · ${rows.length} cards. After issuing or revoking cards, load the new register file.`;focus()}
-  catch(err){$('#perr').textContent=!PACK?'Load a register file first.':crypto.subtle?'Wrong PIN.':'This browser cannot unlock the app.'}};
-$('#lockBtn').onclick=()=>location.reload();
-function showLoad(){$('#load').hidden=false;$('#lock').hidden=true;$('#app').hidden=true;$('#lockBtn').hidden=true;unlocked=false}
-if(!PACK)showLoad();
-$('#newReg').onclick=showLoad;
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(PACK.v)},k,b64(PACK.d))))}
+async function tryUnlock(){if(!pin)return;$('#perr').textContent='Unlocking…';
+  try{const d=await unlock(pin);rows=d.cards||[];unlocked=true;pin='';dots();$('#perr').textContent='';view('app');
+    $('#snap').textContent=`Register of ${new Date(d.at).toLocaleString()} · ${rows.length} cards`}
+  catch(e){pin='';dots();$('#perr').textContent=window.crypto&&crypto.subtle?'Wrong PIN':'This device cannot unlock the register'}}
+$('#menuB').onclick=()=>{unlocked=false;rows=[];cur=null;$('#res').hidden=true;$('#idle').hidden=false;view('lock')};
+$('#newReg').onclick=()=>view('load');
 $('#regf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const m=/const PACK=(\{[^;]*?\});/.exec(String(r.result));
   let p=null;try{p=m?JSON.parse(m[1]):JSON.parse(r.result)}catch(err){}
   if(!p||!p.s||!p.v||!p.d){$('#lerr').textContent='This is not a register file from the card generator.';return}
-  PACK=p;try{localStorage.setItem('swsc-pack',JSON.stringify(p))}catch(err){$('#lerr').textContent='Could not store the register.';return}
-  $('#lerr').textContent='';$('#load').hidden=true;$('#lock').hidden=false;$('#pin').focus()};r.readAsText(f);e.target.value=''};
+  if(!store.set('swsc-pack',JSON.stringify(p))){$('#lerr').textContent='Could not store the register.';return}
+  PACK=p;$('#lerr').textContent='';view('lock')};r.readAsText(f);e.target.value=''};
+/* checking */
 const exp=s=>{const m=/^(\d{4})([A-Z]{3})(\d{2})$/.exec(String(s||'').toUpperCase());const mo=m?MON.indexOf(m[2]):-1;return mo>=0?new Date(+m[1],mo,+m[3],23,59,59):null};
-let ac=null;function beep(ok){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?1320:220;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(ok?.12:.45))}catch(e){}try{navigator.vibrate(ok?60:[200,80,200])}catch(e){}}
-function focus(){if(unlocked&&document.activeElement!==$('#man'))$('#sIn').focus({preventScroll:true})}
+let ac=null;function beep(ok){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=ok?1500:240;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(ok?.1:.5))}catch(e){}try{navigator.vibrate(ok?50:[220,90,220])}catch(e){}}
 const st=r=>loc.status[r.cardNo]||r.status;
-function verdict(r){if(!r)return['bad','UNKNOWN CARD','Not in the register'];if(st(r)==='revoked')return['bad','REVOKED','Access withdrawn'];
+function verdict(r){if(!r)return['bad','UNKNOWN','Card not in the register'];if(st(r)==='revoked')return['bad','REVOKED','Access withdrawn'];
   const e=exp(r.validTo);if(e&&e<new Date())return['bad','EXPIRED','Expired '+r.validTo];return['ok','VALID','Valid until '+r.validTo]}
-function check(code){code=String(code||'').trim().toUpperCase();if(!code||!unlocked)return;
+const ICON={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  bad:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+const TYPE={access:'Access card',field:'Field credential',id:'Service ID'};
+function check(code){code=String(code||'').replace(/[\r\n\t]/g,'').trim().toUpperCase();if(!code||!unlocked)return;
   const r=rows.find(x=>(x.scanCode||'').toUpperCase()===code)||rows.find(x=>(x.cardNo||'').toUpperCase()===code);cur=r||null;
   const [k,big,small]=verdict(r);beep(k==='ok');$('#idle').hidden=true;const el=$('#res');el.hidden=false;
-  if(!r)el.innerHTML=`<div class="v bad">${big}<small>${small}</small></div><p style="color:#a9aeb3;word-break:break-all">Scanned: ${esc(code)}</p>`;
-  else{const lvl=r.type==='access'?`Level ${esc(r.accessLevel)} · ${esc((r.accessZones||[]).slice(-1)[0]||'')}`:'—';
-   el.innerHTML=`<div class="v ${k}">${big}<small>${esc(small)}</small></div><div class="card">${r.photo?`<img src="${r.photo}" alt="">`:'<img alt="">'}<div><div class="cs">${esc(r.callSign||'—')}</div><div class="rn">${esc(r.surname)}, ${esc(r.given)}</div>
-   <dl><dt>Rank</dt><dd>${esc(r.rankAbbr)} · ${esc(r.rank)}</dd><dt>Unit</dt><dd>${esc(r.unit)}</dd><dt>Clearance</dt><dd>${esc(r.clearance)}</dd><dt>Card</dt><dd>${esc(r.type==='access'?'Access card':r.type==='field'?'Field credential':'Service ID')} · ${esc(r.cardNo)}</dd><dt>Access</dt><dd>${lvl}</dd></dl></div></div>
-   <div class="acts">${st(r)==='revoked'?'<button class="grey" data-s="active">Reinstate (this phone)</button>':'<button class="red" data-s="revoked">Revoke (this phone)</button>'}<button class="grey" id="next">Next scan</button></div>`}
-  logs.unshift({t:new Date().toTimeString().slice(0,8),n:r?(r.callSign||r.cardNo):code.slice(0,14),k});logs=logs.slice(0,12);
-  $('#log').innerHTML=logs.map(l=>`<div><span>${l.t} · ${esc(l.n)}</span><b style="color:${l.k==='ok'?'#4fc27a':'#e35b5b'}">${l.k==='ok'?'VALID':'DENIED'}</b></div>`).join('');focus()}
-$('#res').onclick=e=>{if(e.target.id==='next'){$('#res').hidden=true;$('#idle').hidden=false;focus();return}const b=e.target.closest('[data-s]');if(!b||!cur)return;
-  if(b.dataset.s==='revoked'&&b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to revoke';return}loc.status[cur.cardNo]=b.dataset.s;keep();check(cur.scanCode||cur.cardNo)};
-$('#sIn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();const v=$('#sIn').value;$('#sIn').value='';clearTimeout(t);check(v)}});
-$('#sIn').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{const v=$('#sIn').value;if(v.trim().length>=6){$('#sIn').value='';check(v)}},250)});
-$('#go').onclick=()=>{check($('#man').value);$('#man').value=''};$('#man').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#go').click()}});
-$('#man').addEventListener('blur',()=>setTimeout(focus,50));document.addEventListener('click',e=>{if(!e.target.closest('input,button'))focus()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)focus()});
+  let h=`<div class="verdict v-${k}"><div class="ic">${ICON[k]}</div><div><b>${big}</b><small>${esc(small)}</small></div></div>`;
+  if(!r)h+=`<p class="scanned">Scanned code: ${esc(code)}</p>`;
+  else{const lvl=r.type==='access'?`<span class="tag lv">LEVEL ${esc(r.accessLevel)}</span>`:'';
+    h+=`<div class="holder"><div class="hh">${r.photo?`<img src="${r.photo}" alt="">`:'<img alt="">'}<div class="nm"><div class="cs">${esc(r.callSign||'—')}</div><div class="rn">${esc(r.surname)}, ${esc(r.given)}</div>
+     <div class="tags"><span class="tag">${esc(r.rankAbbr)}</span><span class="tag">${esc(r.unit)}</span>${lvl}</div></div></div>
+     <div class="rows"><div><span>Rank</span><b>${esc(r.rank)}</b></div><div><span>Clearance</span><b>${esc(r.clearance)}</b></div>
+     ${r.type==='access'?`<div><span>Access</span><b>${esc((r.accessZones||[]).join(' · '))}</b></div>`:''}
+     <div><span>Card</span><b>${esc(TYPE[r.type]||'Card')} · ${esc(r.cardNo)}</b></div><div><span>Valid until</span><b>${esc(r.validTo)}</b></div></div></div>
+     <div class="acts">${st(r)==='revoked'?'<button data-s="active">Reinstate</button>':'<button class="danger" data-s="revoked">Revoke</button>'}<button id="next">Done</button></div>`}
+  el.innerHTML=h;window.scrollTo({top:0});
+  logs.unshift({t:new Date().toTimeString().slice(0,5),n:r?(r.callSign||r.cardNo):code,k});logs=logs.slice(0,15);
+  $('#log').innerHTML=logs.map(l=>`<div><i style="background:${l.k==='ok'?'#3fcf78':'#e35b5b'}"></i><span class="n">${esc(l.n)}</span><span class="tm">${l.t}</span></div>`).join('');
+  clearTimeout(idleT);idleT=setTimeout(done,20000)}
+function done(){clearTimeout(idleT);$('#res').hidden=true;$('#idle').hidden=false;cur=null}
+$('#res').onclick=e=>{if(e.target.id==='next'){done();return}const b=e.target.closest('[data-s]');if(!b||!cur)return;
+  if(b.dataset.s==='revoked'&&b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to revoke';return}
+  loc.status[cur.cardNo]=b.dataset.s;keep();check(cur.scanCode||cur.cardNo)};
+/* input 1: DataWedge intent output, delivered by the Android app */
+window.onScan=code=>{if(unlocked)check(code)};
+/* input 2: keystrokes from anywhere on the page (no field needs to be tapped) */
+let buf='',bt=0;
+document.addEventListener('keydown',e=>{if(!unlocked||e.target===$('#man'))return;
+  if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();clearTimeout(bt);const v=buf;buf='';if(v)check(v);return}
+  if(e.key&&e.key.length===1){buf+=e.key;clearTimeout(bt);bt=setTimeout(()=>{const v=buf;buf='';if(v.length>=6)check(v)},150);e.preventDefault()}});
+$('#kbB').onclick=()=>{$('#manual').hidden=!$('#manual').hidden;if(!$('#manual').hidden)$('#man').focus()};
+$('#go').onclick=()=>{check($('#man').value);$('#man').value='';$('#man').blur();$('#manual').hidden=true};
+$('#man').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#go').click()}});
+dots();view(PACK?'lock':'load');
 </script></body></html>
