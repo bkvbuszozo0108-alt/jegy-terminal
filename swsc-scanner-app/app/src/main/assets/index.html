@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>CARD CHECK</title><meta name="theme-color" content="#0a0a0b">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#0a0a0b;color:#ececec;font:16px/1.45 system-ui,Roboto,sans-serif}
+h1,h2,.cd{font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#111;border-bottom:3px solid #8e0e14}
+.bar img{width:40px}.bar b{flex:1;white-space:nowrap;overflow:hidden;font:700 20px "Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:2px}
+.bar button,.btn{min-height:44px;padding:0 12px;border-radius:6px;border:1px solid #3a3a3e;background:#1d1d20;color:#eee;font:600 15px system-ui}
+main{max-width:620px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+#lock{text-align:center;padding:40px 10px}#lock img{width:120px}#lock h2{font-size:28px;letter-spacing:2px;margin:12px 0}
+#pin{font-size:28px;letter-spacing:10px;text-align:center;width:220px;min-height:56px;background:#1d1d20;border:1px solid #3a3a3e;color:#fff;border-radius:8px}
+#idle{text-align:center;padding:30px 10px;color:#a9aeb3}#idle img{width:110px;opacity:.85}#idle h2{color:#fff;letter-spacing:2px;font-size:30px;margin:12px 0 6px}
+.v{border-radius:10px;padding:16px;text-align:center;font:700 40px "Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:3px;color:#fff}.v small{display:block;font:600 16px system-ui;letter-spacing:1px}
+.ok{background:#1d6b3a}.bad{background:#9b1218}
+.card{display:grid;grid-template-columns:120px 1fr;gap:14px;background:#151517;border:1px solid #2c2c30;border-radius:10px;padding:14px}
+.card img{width:120px;height:154px;object-fit:cover;border-radius:6px;background:#222}
+.cs{font:700 34px "Roboto Condensed","Arial Narrow",sans-serif;color:#fff;line-height:1}.rn{color:#a9aeb3;margin:4px 0 8px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:15px}dt{color:#8a8f95}dd{margin:0;font-weight:600}
+.acts{display:flex;gap:8px}.acts button{flex:1;min-height:52px;border-radius:8px;border:0;font:700 18px "Roboto Condensed",sans-serif;letter-spacing:1px}
+.red{background:#8e0e14;color:#fff}.grey{background:#2a2a2e;color:#eee}
+.manual{display:flex;gap:8px}.manual input{flex:1;min-height:44px;padding:8px 10px;background:#1d1d20;border:1px solid #3a3a3e;color:#eee;border-radius:6px;font-size:16px}
+.log h3{margin:6px 0;font-size:18px}.log>div>div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222;font-size:14px;color:#a9aeb3}
+#sIn{position:absolute;left:-9999px;opacity:0;width:10px}
+.note{font-size:13px;color:#8a8f95;text-align:center}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="bar"><img class="lg" alt=""><b>CARD CHECK</b><button id="newReg">Register</button><button id="lockBtn" hidden>Lock</button></div>
+<input id="sIn" inputmode="none" autocomplete="off" aria-label="Scanner input">
+<main>
+ <div id="load" hidden style="text-align:center;padding:40px 10px"><img class="lg" alt="" style="width:120px"><h2 style="letter-spacing:2px">LOAD REGISTER</h2><p style="color:#a9aeb3">Choose the <b>SWSC_Card_Check.html</b> file downloaded from the card generator. It stays encrypted on this phone.</p><label class="btn" style="display:inline-flex;align-items:center;min-width:220px;justify-content:center">Choose file<input type="file" id="regf" hidden></label><p id="lerr" style="color:#e35b5b;min-height:24px"></p></div>
+ <div id="lock"><img class="lg" alt=""><h2>ENTER PIN</h2><form id="pf"><input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN"><br><br><button class="btn" style="min-width:220px">Unlock</button></form><p id="perr" style="color:#e35b5b;min-height:24px"></p></div>
+ <div id="app" hidden>
+  <div id="idle"><img class="lg" alt=""><h2>READY TO SCAN</h2><p>Press the scan trigger and aim at the barcode or QR code.</p></div>
+  <div id="res" hidden></div>
+  <div class="manual"><input id="man" placeholder="Type a scan code or card number" aria-label="Manual code"><button class="btn" id="go">Check</button></div>
+  <div class="log"><h3>Recent checks</h3><div id="log"><div><span>No checks yet.</span></div></div></div>
+  <p class="note" id="snap"></p>
+ </div>
+</main>
+<script>
+let PACK=null;try{PACK=JSON.parse(localStorage.getItem('swsc-pack')||'null')}catch(e){}
+const LOGO='logo.png';document.querySelectorAll('img.lg').forEach(i=>i.src=LOGO);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let rows=[],cur=null,logs=[],t=0,unlocked=false;
+const loc=JSON.parse((()=>{try{return localStorage.getItem('swsc-scan-local')}catch(e){}})()||'{}');loc.status=loc.status||{};
+const keep=()=>{try{localStorage.setItem('swsc-scan-local',JSON.stringify(loc))}catch(e){}};
+async function unlock(pin){const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(PACK.s),iterations:PACK.i,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(PACK.v)},k,b64(PACK.d));return JSON.parse(new TextDecoder().decode(pt))}
+$('#pf').onsubmit=async e=>{e.preventDefault();$('#perr').textContent='';try{const d=await unlock($('#pin').value);rows=d.cards;$('#pin').value='';unlocked=true;
+  $('#lock').hidden=true;$('#app').hidden=false;$('#lockBtn').hidden=false;$('#snap').textContent=`Register snapshot ${new Date(d.at).toLocaleString()} · ${rows.length} cards. After issuing or revoking cards, load the new register file.`;focus()}
+  catch(err){$('#perr').textContent=!PACK?'Load a register file first.':crypto.subtle?'Wrong PIN.':'This browser cannot unlock the app.'}};
+$('#lockBtn').onclick=()=>location.reload();
+function showLoad(){$('#load').hidden=false;$('#lock').hidden=true;$('#app').hidden=true;$('#lockBtn').hidden=true;unlocked=false}
+if(!PACK)showLoad();
+$('#newReg').onclick=showLoad;
+$('#regf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const m=/const PACK=(\{[^;]*?\});/.exec(String(r.result));
+  let p=null;try{p=m?JSON.parse(m[1]):JSON.parse(r.result)}catch(err){}
+  if(!p||!p.s||!p.v||!p.d){$('#lerr').textContent='This is not a register file from the card generator.';return}
+  PACK=p;try{localStorage.setItem('swsc-pack',JSON.stringify(p))}catch(err){$('#lerr').textContent='Could not store the register.';return}
+  $('#lerr').textContent='';$('#load').hidden=true;$('#lock').hidden=false;$('#pin').focus()};r.readAsText(f);e.target.value=''};
+const exp=s=>{const m=/^(\d{4})([A-Z]{3})(\d{2})$/.exec(String(s||'').toUpperCase());const mo=m?MON.indexOf(m[2]):-1;return mo>=0?new Date(+m[1],mo,+m[3],23,59,59):null};
+let ac=null;function beep(ok){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?1320:220;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(ok?.12:.45))}catch(e){}try{navigator.vibrate(ok?60:[200,80,200])}catch(e){}}
+function focus(){if(unlocked&&document.activeElement!==$('#man'))$('#sIn').focus({preventScroll:true})}
+const st=r=>loc.status[r.cardNo]||r.status;
+function verdict(r){if(!r)return['bad','UNKNOWN CARD','Not in the register'];if(st(r)==='revoked')return['bad','REVOKED','Access withdrawn'];
+  const e=exp(r.validTo);if(e&&e<new Date())return['bad','EXPIRED','Expired '+r.validTo];return['ok','VALID','Valid until '+r.validTo]}
+function check(code){code=String(code||'').trim().toUpperCase();if(!code||!unlocked)return;
+  const r=rows.find(x=>(x.scanCode||'').toUpperCase()===code)||rows.find(x=>(x.cardNo||'').toUpperCase()===code);cur=r||null;
+  const [k,big,small]=verdict(r);beep(k==='ok');$('#idle').hidden=true;const el=$('#res');el.hidden=false;
+  if(!r)el.innerHTML=`<div class="v bad">${big}<small>${small}</small></div><p style="color:#a9aeb3;word-break:break-all">Scanned: ${esc(code)}</p>`;
+  else{const lvl=r.type==='access'?`Level ${esc(r.accessLevel)} · ${esc((r.accessZones||[]).slice(-1)[0]||'')}`:'—';
+   el.innerHTML=`<div class="v ${k}">${big}<small>${esc(small)}</small></div><div class="card">${r.photo?`<img src="${r.photo}" alt="">`:'<img alt="">'}<div><div class="cs">${esc(r.callSign||'—')}</div><div class="rn">${esc(r.surname)}, ${esc(r.given)}</div>
+   <dl><dt>Rank</dt><dd>${esc(r.rankAbbr)} · ${esc(r.rank)}</dd><dt>Unit</dt><dd>${esc(r.unit)}</dd><dt>Clearance</dt><dd>${esc(r.clearance)}</dd><dt>Card</dt><dd>${esc(r.type==='access'?'Access card':r.type==='field'?'Field credential':'Service ID')} · ${esc(r.cardNo)}</dd><dt>Access</dt><dd>${lvl}</dd></dl></div></div>
+   <div class="acts">${st(r)==='revoked'?'<button class="grey" data-s="active">Reinstate (this phone)</button>':'<button class="red" data-s="revoked">Revoke (this phone)</button>'}<button class="grey" id="next">Next scan</button></div>`}
+  logs.unshift({t:new Date().toTimeString().slice(0,8),n:r?(r.callSign||r.cardNo):code.slice(0,14),k});logs=logs.slice(0,12);
+  $('#log').innerHTML=logs.map(l=>`<div><span>${l.t} · ${esc(l.n)}</span><b style="color:${l.k==='ok'?'#4fc27a':'#e35b5b'}">${l.k==='ok'?'VALID':'DENIED'}</b></div>`).join('');focus()}
+$('#res').onclick=e=>{if(e.target.id==='next'){$('#res').hidden=true;$('#idle').hidden=false;focus();return}const b=e.target.closest('[data-s]');if(!b||!cur)return;
+  if(b.dataset.s==='revoked'&&b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to revoke';return}loc.status[cur.cardNo]=b.dataset.s;keep();check(cur.scanCode||cur.cardNo)};
+$('#sIn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();const v=$('#sIn').value;$('#sIn').value='';clearTimeout(t);check(v)}});
+$('#sIn').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{const v=$('#sIn').value;if(v.trim().length>=6){$('#sIn').value='';check(v)}},250)});
+$('#go').onclick=()=>{check($('#man').value);$('#man').value=''};$('#man').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#go').click()}});
+$('#man').addEventListener('blur',()=>setTimeout(focus,50));document.addEventListener('click',e=>{if(!e.target.closest('input,button'))focus()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)focus()});
+</script></body></html>
