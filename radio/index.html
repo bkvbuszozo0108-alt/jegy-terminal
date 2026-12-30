@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Budapest Approach rádiózó</title>
+<meta name="claude:search" content="Légiirányítós rádiós gyakorló játék telefonra: a játékos a budapesti Approach vagy a torony irányítója. A lap kiírja, mit kell mondani magyaros kiejtéssel és angolul, mikrofonnal hallgatja és magától észreveszi a mondat végét, a pilóta pedig hangban visszaolvassa. Szünetben egy irányító beszél, élő módban valós gépek jönnek. Radarképernyő repülőkkel, sárga és kék repülési szalagok. ATC simulator, air traffic control voice trainer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#2c3d42;--deep:#1f2d31;--line:#4d646a;--ink:#f1f5f3;--dim:#b4c5c6;--arr:#f7d865;--dep:#a8d4f0;--dark:#16211f;--red:#f0522b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,button,.cs{font-family:"IBM Plex Sans Condensed","Arial Narrow",sans-serif}
+button{font-size:16px;font-weight:600;min-height:44px;border:0;border-radius:6px;padding:8px 14px;background:var(--line);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.5}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:24px;line-height:1.1;margin:0}
+#modes{display:flex;flex-wrap:wrap;gap:6px}
+#modes button{padding:8px 12px;background:var(--deep)}
+#modes button[aria-pressed=true]{background:var(--ink);color:var(--dark)}
+main{display:grid;gap:14px;max-width:1240px;margin:auto;padding:0 16px 210px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}#left{position:sticky;top:12px}}
+#scope{display:block;width:100%;height:clamp(170px,26vh,300px);background:var(--deep);border-radius:8px}
+@media(min-width:900px){#scope{height:clamp(320px,62vh,600px)}}
+#scope text{font:600 13px "IBM Plex Sans Condensed",sans-serif}
+.info{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0;color:var(--dim);font-size:14px}
+.info b{color:var(--ink)}
+</style>
+<header><h1>Budapest Approach rádiózó</h1><div id="modes" role="group" aria-label="Játékmód">
+<button data-m="app">Approach</button><button data-m="twr">Torony</button><button data-m="sos">Vészhelyzet</button><button data-m="live">Élő forgalom</button><button data-m="ai" hidden>Szabad, AI-val</button></div></header>
+<main><section id="left"><svg id="scope" role="img" aria-label="Radarkép a repülőkkel"></svg>
+<p class="info"><span>Szél <b id="iW"></b></span><span>QNH <b id="iQ"></b></span><span>Mondat <b id="iN"></b></span><span>Pontosság <b id="iP">–</b></span><span id="iR"></span></p>
+<div id="liveBox" hidden><p id="liveMsg"></p><form id="keyForm" hidden><p>Kérj egy kulcsot az e-mail-címeddel a <a href="https://flyitalyadsb.com/data/api/#api-key" target="_blank" rel="noopener">FlyItalyADSB oldalán</a>, és másold be ide. Csak ezen az eszközön tárolja.</p><input id="key" type="password" autocomplete="off" aria-label="FlyItalyADSB kulcs" placeholder="Kulcs"><button>Mentés</button></form><p id="inClaude" hidden>A Claude-ban futó lapok nem érhetnek el külső repülőadatot, ezért az élő mód csak a saját weboldaladon megy. A többi mód itt is működik.</p><p class="hu">Repülőadat: <a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a> (CC BY-SA 4.0). A valós gépek persze nem téged hallanak: a helyzetük valódi, a párbeszéd játék.</p></div></section>
+<style>
+#pilot{scroll-margin-top:10px;background:var(--deep);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+#pilot p{margin:0}#pTop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px}#pV{font-size:14px;color:var(--arr)}
+select{font:600 16px 'IBM Plex Sans Condensed',sans-serif;min-height:44px;border:0;border-radius:6px;padding:8px 10px;background:var(--line);color:var(--ink)}#pEn{font-size:18px}.hu{color:var(--dim);font-size:15px}
+#strip{background:var(--arr);color:var(--dark);border-radius:4px;overflow:hidden;box-shadow:0 5px 0 #16211f66}
+#strip.dep{background:var(--dep)}
+#top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px;border-bottom:2px solid var(--dark)}
+.cs{font-weight:700;font-size:22px}
+#say{padding:12px 14px 14px}
+#say p{margin:0}
+#ph{font:600 clamp(22px,5.6vw,28px)/1.35 "IBM Plex Sans Condensed","Arial Narrow",sans-serif}
+#en{margin-top:10px!important;font-size:16px}
+#sHu{margin-top:8px!important;font-size:15px;border-top:1px solid #16211f55;padding-top:8px}
+#say .ok{background:#16211f;color:#fff;border-radius:3px;box-shadow:0 0 0 2px #16211f}
+#say .miss{text-decoration:underline wavy #c22c08 2px;text-underline-offset:5px}
+#tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#note{margin:0 0 10px;min-height:24px}
+form{display:flex;gap:8px;margin:0 0 16px}
+input{flex:1;font:16px "IBM Plex Sans",sans-serif;min-height:44px;border-radius:6px;border:2px solid var(--line);background:var(--deep);color:var(--ink);padding:8px 12px}
+h2{font-size:18px;margin:0 0 6px}
+#log{list-style:none;margin:0;padding:0}
+#log li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+#log b{display:block;font-size:14px;color:var(--arr)}#log .me b{color:var(--ink)}
+#bar{position:fixed;inset:auto 0 0;background:var(--deep);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));text-align:center}
+#ptt{width:min(100%,560px);min-height:64px;font-size:22px;background:var(--red);color:#16100e;border-radius:12px}
+#ptt{background:var(--line);color:var(--ink)}#ptt.go{background:var(--red);color:#16100e}#ptt.mute{background:var(--arr);color:var(--dark)}
+#state{margin:0 0 6px;font-weight:600}#state.on::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:8px;animation:p 1.1s infinite}@keyframes p{50%{opacity:.25}}
+a{color:var(--arr)}#liveBox{margin-top:10px;font-size:15px}#liveBox p{margin:0 0 8px}#keyForm{flex-wrap:wrap}#keyForm p{flex:1 1 100%}
+#heard{margin:0 0 8px;font-size:15px;color:var(--dim);max-height:44px;overflow:hidden}
+</style>
+<section><div id="pilot" aria-live="polite"><div id="pTop"><span class="cs" id="pCs">Pilóta</span><span id="pV"></span></div><p id="pEn">Nyomd meg lent az Indítás gombot, és bejelentkezik az első gép.</p><p class="hu" id="pHu"></p></div>
+<div id="strip"><div id="top"><span class="cs" id="sCs"></span><span id="sWho">Most ezt mondd</span></div><div id="say"><p id="ph"></p><p id="en" lang="en"></p><p id="sHu"></p></div></div>
+<div id="tools"><button id="listen">Mondd elő</button><button id="said">Kimondtam, tovább</button><button id="fresh">Új kör</button><select id="who" aria-label="Pilóták hangja"><option value="mix">Női és férfi hangok</option><option value="f">Csak női hangok</option><option value="m">Csak férfi hangok</option></select></div>
+<p id="note" role="status"></p>
+<form id="f"><input id="typed" autocomplete="off" aria-label="Írd be vagy diktáld a mondatot" placeholder="Vagy írd, diktáld ide"><button>Adás</button></form>
+<h2>Rádiónapló</h2><ol id="log"></ol>
+<p class="hu">Gyakorlójáték: az Élő forgalom kivételével a járatok és az időjárás kitaláltak, a frekvenciák mindenhol csak példák. Igazi légi rádión ne használd.</p></section></main>
+<div id="bar"><p id="state" role="status"></p><p id="heard"></p><button id="ptt">Indítás</button></div>
+<script src="live-words.js"></script>
+<script src="engine.js"></script>
+<script src="live.js"></script>
+<script src="app.js"></script></body></html>
